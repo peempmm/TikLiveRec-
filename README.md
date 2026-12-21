@@ -29,13 +29,11 @@ python3 -m venv .venv
 
 ## Configuration
 
-Copy the example files in `asset/` and fill in your own values:
+Edit the example files in `asset/` and fill in your own values:
 
-```bash
-cp asset/config.example.json asset/config.json
-cp asset/watchlist.example.json asset/watchlist.json
-cp asset/cookies.example.json asset/cookies.json
-```
+- `asset/config.json` — Telegram credentials
+- `asset/watchlist.json` — watched users and delivery chats
+- `asset/cookies.json` — TikTok cookies
 
 ### `asset/config.json`
 
@@ -99,8 +97,8 @@ Everything the bot creates at runtime lives under `asset/`:
 - `asset/state/` — Telethon session files
 - `asset/logs/` — log output
 
-These runtime files are excluded by `.gitignore`. Never commit your real
-tokens, cookies, or session files.
+The files in this repository contain placeholder values only. Never commit
+your real tokens, cookies, or session files.
 
 ## Notes
 
