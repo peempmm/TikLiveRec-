@@ -7,3 +7,5 @@ asset/watchlist.json
 asset/recordings/
 asset/logs/
 asset/state/
+asset/cookies.json
+core/run_bg.sh

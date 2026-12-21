@@ -1,0 +1,5 @@
+{
+  "token": "YOUR_TELEGRAM_BOT_TOKEN",
+  "api_id": 123456,
+  "api_hash": "YOUR_TELEGRAM_API_HASH"
+}
