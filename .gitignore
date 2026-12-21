@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+asset/config.json
+asset/cookies.txt
+asset/watchlist.json
+asset/recordings/
+asset/logs/
+asset/state/
