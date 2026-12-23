@@ -134,18 +134,30 @@ def finalize_stream(src: str) -> str:
             return src
     except OSError:
         return src
-    args = ["-y", "-loglevel", "error", "-i", src, "-c", "copy",
-            "-movflags", "+faststart", "-avoid_negative_ts", "make_zero"]
-    if probe_video_codec(src) == "hevc":
-        args += ["-tag:v", "hvc1"]
+    hvc = ["-tag:v", "hvc1"] if probe_video_codec(src) == "hevc" else []
+    copy_args = ["-y", "-loglevel", "error", "-i", src, "-c", "copy",
+                 "-movflags", "+faststart", "-avoid_negative_ts", "make_zero",
+                 *hvc]
+    audio_args = ["-y", "-loglevel", "error", "-i", src,
+                  "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "copy",
+                  "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+                  "-avoid_negative_ts", "make_zero", *hvc]
     tmp = out + ".finishing"
     ok = False
-    for extra in ([], ["-fflags", "+genpts", "-err_detect", "ignore_err"]):
+    attempts = [
+        (copy_args, 300),
+        (["-fflags", "+genpts", "-err_detect", "ignore_err",
+          *copy_args], 300),
+        # Corrupt ADTS audio frames break stream-copy; re-encode audio only.
+        (audio_args, 1200),
+    ]
+    for run_args, timeout in attempts:
         try:
-            ffmpeg_run([*extra, *args, "-f", "mp4", tmp], timeout=300)
+            ffmpeg_run([*run_args, "-f", "mp4", tmp], timeout=timeout)
             ok = True
             break
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError) as exc:
+            LOG.warning("finalize attempt failed for %s: %s", src, exc)
             if file_exists(tmp):
                 os.remove(tmp)
     if not ok:
